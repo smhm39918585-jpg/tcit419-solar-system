@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B7285">
+<title>محطة الفضاء: نشاط الواقع الافتراضي</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2322B8CF'/%3E%3Ccircle cx='12' cy='13' r='5' fill='%23F28C28'/%3E%3C/svg%3E">
+<!-- keeps A-Frame from requesting its own icon on iOS -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2322B8CF'/%3E%3Ccircle cx='12' cy='13' r='5' fill='%23F28C28'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Tajawal;src:url(fonts/Tajawal-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:Tajawal;src:url(fonts/Tajawal-Bold.ttf);font-weight:700;font-display:swap}
+:root{--sky:#E3F6FA;--turq:#22B8CF;--teal:#0B7285;--indigo:#3D3BB3;--orange:#F28C28;--ink:#1C1E3A;--ok:#187A50;--no:#A63A12}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--sky);color:var(--ink)}
+body,button{font-family:Tajawal,"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif}
+body{font-size:18px;line-height:1.55;overflow:hidden}
+button{font-size:1rem;font-weight:700;cursor:pointer;color:inherit;border:0;touch-action:manipulation}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+#app{height:100vh;height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto}
+
+#stage{position:relative;min-height:0;overflow:hidden;background:linear-gradient(#8C86EE,#CFEFF6)}
+#stage a-scene{position:absolute;inset:0;width:100%;height:100%}
+#stage canvas{touch-action:none}
+.top{position:absolute;top:8px;inset-inline:8px;display:flex;gap:8px;align-items:flex-start;pointer-events:none;z-index:5}
+.top button{pointer-events:auto;min-height:44px;min-width:44px;padding:0 12px;border-radius:22px;background:#fff;color:var(--teal);box-shadow:0 2px 6px #1c1e3a33}
+.top .sp{flex:1}
+.bottom{position:absolute;bottom:8px;inset-inline:8px;display:grid;gap:6px;justify-items:center;pointer-events:none;z-index:5}
+#status{background:#fff;border-radius:16px;padding:3px 14px;font-weight:700;text-align:center;box-shadow:0 2px 6px #1c1e3a33}
+#time{display:flex;gap:8px;pointer-events:auto}
+#time button{min-width:84px;min-height:48px;border-radius:24px;background:var(--orange);color:var(--ink);box-shadow:0 4px 0 #B8620F}
+#time button:active{transform:translateY(3px);box-shadow:0 1px 0 #B8620F}
+#time button[aria-pressed=true]{background:#FFE08A}
+#time button.hint{animation:hint 1.2s ease-in-out infinite alternate}
+@keyframes hint{to{box-shadow:0 4px 0 #B8620F,0 0 0 7px #ffffffb0}}
+#scale{background:#ffffffe0;border-radius:10px;padding:0 10px;font-size:.82rem}
+
+#panel{background:#fff;border-top:5px solid var(--turq);padding:10px 16px calc(12px + env(safe-area-inset-bottom));max-height:58dvh;overflow:auto;overscroll-behavior:contain}
+#badges{display:flex;gap:8px;justify-content:center;margin:0 0 8px;padding:0;list-style:none}
+#badges button{width:48px;height:48px;border-radius:50%;background:var(--sky);color:var(--teal);border:2px solid #9ADBE6;padding:0;font-size:1.1rem}
+#badges button[aria-current=step]{border-color:var(--indigo);box-shadow:0 0 0 2px var(--indigo)}
+#badges button.done{background:#FFE08A;border-color:var(--orange);font-size:1.4rem}
+h1,h2{margin:0 0 4px;line-height:1.35;outline-offset:4px}
+h1{font-size:1.45rem;color:var(--indigo)}
+h2{font-size:1.2rem}
+.name{margin:0;color:var(--teal);font-weight:700}
+.tip{margin:0 0 8px;background:var(--sky);border-radius:12px;padding:6px 12px}
+p{margin:0 0 8px}
+#opts{display:grid;gap:8px;margin:8px 0}
+#opts button{min-height:48px;padding:8px 14px;border-radius:14px;background:#fff;border:2px solid var(--turq);text-align:start;line-height:1.35}
+#opts button:hover:enabled{background:var(--sky)}
+#opts button:disabled{cursor:default}
+#opts .good{background:#DFF5E8;border-color:var(--ok);color:var(--ok)}
+#opts .bad{border-color:#D9DBE8;color:#5C5F7A;background:#F4F5FC}
+#fb:empty{display:none}
+#fb{border-radius:12px;padding:8px 12px;margin:0 0 8px}
+#fb.good{background:#DFF5E8;color:#0F5C3B}
+#fb.bad{background:#FFF1DF;color:#6B3A06}
+.go{display:block;width:100%;min-height:50px;border-radius:25px;background:var(--indigo);color:#fff;font-size:1.1rem}
+.go.alt{background:#fff;color:var(--indigo);border:2px solid var(--indigo);margin-top:8px}
+#facts{margin:0 0 10px;padding:0;list-style:none}
+#facts li{padding:3px 0}
+#notice{background:#FFF1DF;border-radius:12px;padding:8px 12px;margin:0 0 10px}
+
+@media (min-width:760px),(orientation:landscape){
+  #app{grid-template-rows:none;grid-template-columns:minmax(290px,min(40vw,400px)) minmax(0,1fr)}
+  #panel{order:-1;max-height:none;height:100dvh;border-top:0;border-inline-end:5px solid var(--turq);padding:16px}
+}
+@media (min-width:1000px){#panel{padding:24px}#badges{margin-bottom:20px}.tip{margin-bottom:14px}#opts{margin:14px 0}}
+/* من دون مشهد ثلاثي الأبعاد */
+.flat{overflow:auto}
+.flat #app{display:block;height:auto;max-width:620px;margin:0 auto}
+.flat #stage{display:none}
+.flat #panel{max-height:none;height:auto;min-height:100dvh;border-inline-end:0}
+@media (prefers-reduced-motion:reduce){#time button.hint{animation:none;outline:4px solid #fff}}
+/* داخل وضع VR تظهر الأزرار في المشهد نفسه */
+.vr-on .bottom,.vr-on #mute,.vr-on #recenter{display:none}
+.vr-on #panel{visibility:hidden}
+/* نافذة إذن الحركة في iPhone */
+.a-dialog{font-family:Tajawal,sans-serif!important;direction:rtl}
+</style>
+<script src="aframe.min.js"></script>
+</head>
+<body>
+<div id="app">
+  <section id="stage" aria-label="مشهد المحطة الفضائية">
+    <div class="top">
+      <button id="recenter" type="button">أعد النظر للأمام</button>
+      <button id="mute" type="button" aria-pressed="false" aria-label="كتم الصوت">🔊</button>
+      <span class="sp"></span>
+      <button id="vr" type="button" aria-label="الدخول بنظارة الواقع الافتراضي">🥽 VR</button>
+    </div>
+    <div class="bottom">
+      <div id="status" role="status" hidden></div>
+      <div id="time" role="group" aria-label="حرّك الزمن">
+        <button type="button" data-mode="day" aria-pressed="false">يوم</button>
+        <button type="button" data-mode="month" aria-pressed="false">شهر</button>
+        <button type="button" data-mode="year" aria-pressed="false">سنة</button>
+      </div>
+      <div id="scale">الأحجام والمسافات والسرعات للتوضيح، وليست حقيقية</div>
+    </div>
+  </section>
+  <main id="panel">
+    <div id="notice" role="alert" hidden></div>
+    <ol id="badges" aria-label="المحطات الخمس"></ol>
+    <div id="card"></div>
+    <div id="fb" aria-live="polite"></div>
+    <div id="nav"></div>
+  </main>
+</div>
+<noscript>فعّل JavaScript في المتصفح لتعمل المحطة الفضائية.</noscript>
+<script src="vr.js"></script>
+</body>
+</html>
