@@ -4,7 +4,7 @@
   "use strict";
   var U = window.UI, result = document.getElementById("result");
   if (!U || !result) return;
-  var id = (U.param("id") || "goal").toLowerCase(), PASS = 5;
+  var id = (U.param("id") || "goal").toLowerCase(), PASS = 5, PATH_PASS = 4;
   var after = document.getElementById("r-path");
 
   var stamp = U.el("p", "stamp-note");
@@ -52,7 +52,9 @@
       stamp.textContent = "تحتاج إلى ٥ إجابات صحيحة لتحصل على شهادة المحقق. راجع مفتاح التصنيف، ثم أعد التقييم.";
     } else {
       stamp.hidden = false;
-      stamp.textContent = "ارجع إلى الكتاب واضغط «اختم ملفي»، ثم انتقل إلى طاولة التحقيق.";
+      stamp.textContent = right >= PATH_PASS
+        ? "أتقنت المسار! ارجع إلى الكتاب واضغط «اختم ملفي»، ثم انتقل إلى طاولة التحقيق."
+        : "تحتاج إلى ٤ إجابات صحيحة لتختم ملفك. ارجع إلى نشاط المسار، ثم أعد التقييم.";
     }
   }
   new MutationObserver(refresh).observe(document.getElementById("r-ring"), { attributes: true, attributeFilter: ["aria-label"] });
